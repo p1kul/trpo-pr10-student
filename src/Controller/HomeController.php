@@ -8,23 +8,21 @@ final class HomeController
 {
     public function index(): void
     {
-        $pages = Data::json(dirname(__DIR__, 2) . '/data/pages.json');
-        $home = $pages['home'] ?? $pages['main'] ?? $pages;
-        if (isset($pages['pages']) && is_array($pages['pages'])) {
-            $home = $pages['pages']['home'] ?? $pages['pages'][0] ?? $home;
-        }
-        if (!is_array($home)) {
-            $home = [];
-        }
-        $features = $home['benefits'] ?? $home['features'] ?? $home['advantages'] ?? [];
-        if (!is_array($features)) {
-            $features = [];
-        }
+        $page = Data::json(dirname(__DIR__, 2) . '/data/pages.json');
         View::render('home', [
-            'title' => Data::value($home, ['shop_name', 'store_name', 'title', 'name'], 'Главная'),
-            'description' => Data::value($home, ['description', 'subtitle', 'intro']),
-            'features' => $features,
-            'hasDataset' => $pages !== [],
+            'title' => Data::value($page, ['store_name'], 'Учебный магазин'),
+            'description' => Data::value($page, ['tagline']),
+            'features' => is_array($page['benefits'] ?? null) ? $page['benefits'] : [],
+            'hasDataset' => $page !== [],
+        ]);
+    }
+
+    public function about(): void
+    {
+        $page = Data::json(dirname(__DIR__, 2) . '/data/pages.json');
+        View::render('page', [
+            'title' => 'О магазине',
+            'description' => Data::value($page, ['store_name'], 'Учебный магазин') . ' — ' . Data::value($page, ['tagline']),
         ]);
     }
 }

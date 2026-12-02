@@ -9,6 +9,7 @@ use App\Core\View;
 use App\Controller\HomeController;
 use App\Controller\CatalogController;
 use App\Controller\PageController;
+use App\Controller\ErrorController;
 use App\Controller\CartController;
 use App\Controller\CheckoutController;
 use App\Repository\ProductRepository;
@@ -17,7 +18,8 @@ use App\Repository\OrderRepository;
 use App\Service\CartService;
 use App\Validation\OrderValidator;
 
-$router = new Router(fn () => View::render('404', ['title' => 'Страница не найдена'], 404));
+$errorController = new ErrorController();
+$router = new Router([$errorController, 'notFound']);
 $repository = new ProductRepository(dirname(__DIR__) . '/data/products.json', dirname(__DIR__) . '/data/categories.json');
 $cart = new CartService($repository, $_SESSION['cart'] ?? []);
 $catalog = new CatalogController($repository);
@@ -36,8 +38,22 @@ $flash = $_SESSION['flash'] ?? '';
 unset($_SESSION['flash']);
 View::setCommon(['cartCount' => $cart->count(), 'flash' => $flash]);
 
-$router->add('GET', '/', [$home, 'index']);
-$router->add('GET', '/catalog', [$catalog, 'index']);
+// routes.csv задаёт маршруты работы №7, включая страницу /missing (404).
+$actions = [
+    'HomeController:index' => [$home, 'index'],
+    'CatalogController:index' => [$catalog, 'index'],
+    'HomeController:about' => [$home, 'about'],
+    'ErrorController:notFound' => [$errorController, 'notFound'],
+];
+foreach (Data::csv(dirname(__DIR__) . '/data/routes.csv') as $route) {
+    $key = Data::value($route, ['controller']) . ':' . Data::value($route, ['action']);
+    $method = Data::value($route, ['method']);
+    $url = Data::value($route, ['path']);
+    if (isset($actions[$key]) && in_array($method, ['GET', 'POST'], true) && str_starts_with($url, '/')) {
+        $router->add($method, $url, $actions[$key]);
+    }
+}
+// Дополнительные маршруты следующих практических работ.
 $router->add('GET', '/catalog/{id}', [$catalog, 'show']);
 $router->add('GET', '/product/{id}', [$catalog, 'show']);
 $router->add('GET', '/cart', [$cartController, 'index']);
@@ -47,14 +63,6 @@ $router->add('POST', '/cart/remove', [$cartController, 'remove']);
 $router->add('GET', '/checkout', [$checkout, 'form']);
 $router->add('POST', '/checkout', [$checkout, 'submit']);
 $router->add('GET', '/checkout/success', [$checkout, 'success']);
-
-foreach (Data::csv(dirname(__DIR__) . '/data/routes.csv') as $route) {
-    $path = Data::value($route, ['path', 'route', 'url', 'uri']);
-    if ($path === '' || in_array($path, ['/', '/catalog', '/cart', '/cart/add', '/cart/update', '/cart/remove', '/checkout', '/checkout/success'], true) || $path[0] !== '/') {
-        continue;
-    }
-    $router->add('GET', $path, fn () => $other->show($path));
-}
 
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
 $router->dispatch($_SERVER['REQUEST_METHOD'] ?? 'GET', is_string($path) ? $path : '/');

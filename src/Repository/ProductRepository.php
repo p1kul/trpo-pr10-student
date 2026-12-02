@@ -47,7 +47,8 @@ final class ProductRepository
                 $name,
                 (float) $price,
                 is_scalar($category) ? (string) $category : '',
-                Data::value($row, ['description', 'sku', 'details'])
+                Data::value($row, ['description', 'sku', 'details']),
+                isset($row['stock']) && is_numeric($row['stock']) ? (int) $row['stock'] : null
             );
         }
         return $products;
@@ -66,7 +67,9 @@ final class ProductRepository
                 $categories[] = new Category($id, $name);
             }
         }
-        return $categories;
+        // Если в products.json нет category_id (набор №9), фильтр не нужен.
+        $ids = array_unique(array_filter(array_map(fn (Product $item) => $item->categoryId, $this->all())));
+        return array_values(array_filter($categories, fn (Category $item) => in_array($item->id, $ids, true)));
     }
 
     public function find(string $id): ?Product
@@ -85,7 +88,7 @@ final class ProductRepository
             $this->all(),
             fn (Product $product) => $category === '' || $product->categoryId === $category
         ));
-        if ($sort === 'price_asc') {
+        if ($sort === 'price_asc' || $sort === 'price') {
             usort($products, fn (Product $a, Product $b) => $a->price <=> $b->price);
         } elseif ($sort === 'price_desc') {
             usort($products, fn (Product $a, Product $b) => $b->price <=> $a->price);

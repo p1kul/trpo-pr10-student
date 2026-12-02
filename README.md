@@ -1,13 +1,10 @@
-# Практическая работа №10 — оформление заказа
+# Практическая работа №10 — оформление заказа MVC-магазина
 
-Продолжение MVC-магазина. Созданы `CheckoutController`, `OrderValidator`, `Order`, `DeliveryRepository`, `OrderRepository` и страницы оформления и подтверждения. Есть серверная валидация, CSRF для оформления, сохранение JSON и очистка корзины.
+Продолжение №9, отдельный репозиторий. PHP, HTML, CSS. Добавлены форма заказа, проверка ввода, варианты доставки из `delivery_methods.json`, сохранение заказа в JSON и подтверждение. При самовывозе адрес не требуется, для курьера нужен адрес.
 
-Запуск (PHP 8.1+):
+Запуск: `php -S localhost:8000 -t public public/router.php`.
+Проверить: `/catalog` → добавить товар → `/cart` → `/checkout` → заполнить форму → подтвердить заказ. Заказ сохраняется в `data/orders.json` (локальный файл не добавляется в Git).
 
-```bash
-php -S localhost:8000 -t public public/router.php
-```
+Проверки: `php tests/cart_scenarios.php` и `php tests/order_cases.php`.
 
-Проверка: добавить товар → `/cart` → `/checkout` → попробовать пустые/ошибочные поля → заполнить верно → увидеть `/checkout/success`. После успеха корзина пуста. Последовательность: GET формы → POST/валидация → `OrderRepository::save` → очистка корзины → redirect 303 → GET подтверждения.
-
-Оригинальные `order_cases.json`, `delivery_methods.json`, `orders_seed.json` положить в `data/` вместе с предыдущими datasets. **Исходные файлы ещё не предоставлены**, сценарии преподавателя не сверены. Создаваемые заказы сохраняются в `data/orders.json` (этот файл исключён из Git).
+Последовательность: GET /checkout → CheckoutController → форма → POST /checkout → OrderValidator → OrderRepository → очистка session-корзины → redirect /checkout/success. View отображает данные, а не сохраняет их. Для checkout действует CSRF-токен.

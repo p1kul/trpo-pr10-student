@@ -23,7 +23,7 @@ final class CartController
     {
         $_SESSION['cart'] = $this->cart->items();
         $_SESSION['flash'] = $message;
-        header('Location: /cart', true, 303);
+        header('Location: /cart', true, 302);
         exit;
     }
 

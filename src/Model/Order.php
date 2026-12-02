@@ -11,7 +11,8 @@ final class Order
         public string $deliveryId,
         public array $items,
         public float $total,
-        public string $createdAt
+        public string $createdAt,
+        public float $deliveryPrice = 0
     ) {
     }
 
@@ -25,6 +26,7 @@ final class Order
             'delivery_id' => $this->deliveryId,
             'items' => $this->items,
             'total' => $this->total,
+            'delivery_price' => $this->deliveryPrice,
             'created_at' => $this->createdAt,
         ];
     }

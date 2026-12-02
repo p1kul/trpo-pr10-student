@@ -8,7 +8,8 @@ final class Product
         public string $name,
         public float $price,
         public string $categoryId,
-        public string $description
+        public string $description,
+        public ?int $stock = null
     ) {
     }
 

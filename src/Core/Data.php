@@ -32,14 +32,14 @@ final class Data
         }
         rewind($handle);
         $delimiter = substr_count($first, ';') > substr_count($first, ',') ? ';' : ',';
-        $headers = fgetcsv($handle, 0, $delimiter);
+        $headers = fgetcsv($handle, 0, $delimiter, '"', '');
         if (!is_array($headers)) {
             fclose($handle);
             return [];
         }
         $headers = array_map(fn ($value) => strtolower(trim(preg_replace('/^\xEF\xBB\xBF/', '', (string) $value))), $headers);
         $rows = [];
-        while (($values = fgetcsv($handle, 0, $delimiter)) !== false) {
+        while (($values = fgetcsv($handle, 0, $delimiter, '"', '')) !== false) {
             if (count($values) !== count($headers) || $values === [null]) {
                 continue;
             }

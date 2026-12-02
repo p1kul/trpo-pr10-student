@@ -29,8 +29,8 @@ final class OrderValidator
         if (!filter_var($input['email'], FILTER_VALIDATE_EMAIL)) {
             $errors['email'] = 'Введите правильный email.';
         }
-        if ($input['address'] === '') {
-            $errors['address'] = 'Укажите адрес или пункт выдачи.';
+        if ($input['address'] === '' && $input['delivery'] !== 'pickup') {
+            $errors['address'] = 'Укажите адрес для курьерской доставки.';
         }
         if ($this->delivery->find($input['delivery']) === null) {
             $errors['delivery'] = 'Выберите способ доставки из списка.';

@@ -1,6 +1,7 @@
 <?php use App\Core\View; ?>
 <h1>Каталог</h1>
 <form method="get" action="/catalog" class="filters">
+    <?php if ($categories !== []): ?>
     <label for="category">Категория</label>
     <select name="category" id="category">
         <option value="">Все</option>
@@ -8,10 +9,11 @@
             <option value="<?= View::e($category->id) ?>" <?= $selectedCategory === $category->id ? 'selected' : '' ?>><?= View::e($category->name) ?></option>
         <?php endforeach; ?>
     </select>
+    <?php endif; ?>
     <label for="sort">Сортировка</label>
     <select name="sort" id="sort">
         <option value="">По умолчанию</option>
-        <option value="price_asc" <?= $selectedSort === 'price_asc' ? 'selected' : '' ?>>Сначала дешёвые</option>
+        <option value="price_asc" <?= in_array($selectedSort, ['price_asc', 'price'], true) ? 'selected' : '' ?>>Сначала дешёвые</option>
         <option value="price_desc" <?= $selectedSort === 'price_desc' ? 'selected' : '' ?>>Сначала дорогие</option>
         <option value="name" <?= $selectedSort === 'name' ? 'selected' : '' ?>>По названию</option>
     </select>

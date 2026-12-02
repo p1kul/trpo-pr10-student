@@ -24,7 +24,7 @@ final class DeliveryRepository
             $id = Data::value($row, ['id', 'code', 'method_id']);
             $name = Data::value($row, ['name', 'title', 'label']);
             if ($id !== '' && $name !== '') {
-                $methods[] = ['id' => $id, 'name' => $name];
+                $methods[] = ['id' => $id, 'name' => $name, 'price' => max(0, (float) ($row['price'] ?? 0))];
             }
         }
         return $methods;

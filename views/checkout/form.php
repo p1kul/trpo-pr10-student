@@ -12,14 +12,14 @@
     <label for="email">Email</label>
     <input id="email" name="email" type="email" value="<?= View::e($old['email'] ?? '') ?>">
     <?php if (isset($errors['email'])): ?><div class="error"><?= View::e($errors['email']) ?></div><?php endif; ?>
-    <label for="address">Адрес или пункт выдачи</label>
+    <label for="address">Адрес (для курьерской доставки)</label>
     <textarea id="address" name="address" rows="3"><?= View::e($old['address'] ?? '') ?></textarea>
     <?php if (isset($errors['address'])): ?><div class="error"><?= View::e($errors['address']) ?></div><?php endif; ?>
     <label for="delivery">Способ доставки</label>
     <select id="delivery" name="delivery">
         <option value="">Выберите способ доставки</option>
         <?php foreach ($methods as $method): ?>
-            <option value="<?= View::e($method['id']) ?>" <?= ($old['delivery'] ?? '') === $method['id'] ? 'selected' : '' ?>><?= View::e($method['name']) ?></option>
+            <option value="<?= View::e($method['id']) ?>" <?= ($old['delivery'] ?? '') === $method['id'] ? 'selected' : '' ?>><?= View::e($method['name']) ?> — <?= View::e(number_format($method['price'], 0, ',', ' ')) ?> ₽</option>
         <?php endforeach; ?>
     </select>
     <?php if (isset($errors['delivery'])): ?><div class="error"><?= View::e($errors['delivery']) ?></div><?php endif; ?>

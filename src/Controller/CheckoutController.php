@@ -62,11 +62,12 @@ final class CheckoutController
             ];
         }
         $number = 'ORD-' . date('Ymd-His') . '-' . random_int(100, 999);
-        $total = $this->cart->total();
-        $order = new Order($number, $old['name'], $old['email'], $old['address'], $old['delivery'], $lines, $total, date(DATE_ATOM));
+        $method = $this->delivery->find($old['delivery']);
+        $deliveryPrice = $method['price'] ?? 0;
+        $total = $this->cart->total() + $deliveryPrice;
+        $order = new Order($number, $old['name'], $old['email'], $old['address'], $old['delivery'], $lines, $total, date(DATE_ATOM), $deliveryPrice);
         $this->orders->save($order);
 
-        $method = $this->delivery->find($old['delivery']);
         $_SESSION['cart'] = [];
         $_SESSION['last_order'] = ['number' => $number, 'total' => $total, 'delivery' => $method['name'] ?? ''];
         header('Location: /checkout/success', true, 303);
