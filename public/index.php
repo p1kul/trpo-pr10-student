@@ -1,6 +1,7 @@
 <?php
 require dirname(__DIR__) . '/src/autoload.php';
 session_start();
+$_SESSION['csrf'] ??= bin2hex(random_bytes(16));
 
 use App\Core\Data;
 use App\Core\Router;
@@ -9,14 +10,25 @@ use App\Controller\HomeController;
 use App\Controller\CatalogController;
 use App\Controller\PageController;
 use App\Controller\CartController;
+use App\Controller\CheckoutController;
 use App\Repository\ProductRepository;
+use App\Repository\DeliveryRepository;
+use App\Repository\OrderRepository;
 use App\Service\CartService;
+use App\Validation\OrderValidator;
 
 $router = new Router(fn () => View::render('404', ['title' => 'Страница не найдена'], 404));
 $repository = new ProductRepository(dirname(__DIR__) . '/data/products.json', dirname(__DIR__) . '/data/categories.json');
 $cart = new CartService($repository, $_SESSION['cart'] ?? []);
 $catalog = new CatalogController($repository);
 $cartController = new CartController($cart);
+$delivery = new DeliveryRepository(dirname(__DIR__) . '/data/delivery_methods.json');
+$checkout = new CheckoutController(
+    $cart,
+    $delivery,
+    new OrderRepository(dirname(__DIR__) . '/data/orders.json', dirname(__DIR__) . '/data/orders_seed.json'),
+    new OrderValidator($delivery)
+);
 $home = new HomeController();
 $other = new PageController();
 
@@ -32,10 +44,13 @@ $router->add('GET', '/cart', [$cartController, 'index']);
 $router->add('POST', '/cart/add', [$cartController, 'add']);
 $router->add('POST', '/cart/update', [$cartController, 'update']);
 $router->add('POST', '/cart/remove', [$cartController, 'remove']);
+$router->add('GET', '/checkout', [$checkout, 'form']);
+$router->add('POST', '/checkout', [$checkout, 'submit']);
+$router->add('GET', '/checkout/success', [$checkout, 'success']);
 
 foreach (Data::csv(dirname(__DIR__) . '/data/routes.csv') as $route) {
     $path = Data::value($route, ['path', 'route', 'url', 'uri']);
-    if ($path === '' || in_array($path, ['/', '/catalog', '/cart', '/cart/add', '/cart/update', '/cart/remove'], true) || $path[0] !== '/') {
+    if ($path === '' || in_array($path, ['/', '/catalog', '/cart', '/cart/add', '/cart/update', '/cart/remove', '/checkout', '/checkout/success'], true) || $path[0] !== '/') {
         continue;
     }
     $router->add('GET', $path, fn () => $other->show($path));

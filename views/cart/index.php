@@ -30,4 +30,5 @@
         </tbody>
     </table>
     <p><strong>Итого: <?= View::e(number_format($total, 2, ',', ' ')) ?> ₽</strong></p>
+    <p><a href="/checkout">Оформить заказ</a></p>
 <?php endif; ?>
